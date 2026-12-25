@@ -5,6 +5,9 @@
 @media(max-width:900px){aside{width:195px;padding:25px 13px}main{margin-left:195px;padding:25px 20px 70px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}@media(max-width:650px){aside{inset:auto 0 0;width:100%;padding:5px 5px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);background:#151815f7}.brand,.asidefoot{display:none}.nav{display:flex;margin:0;gap:0;overflow:auto}.nav button{min-width:60px;flex:1;flex-direction:column;gap:2px;padding:7px 5px;font-size:10px;white-space:nowrap}.nav .ico{width:auto;font-size:19px}.mobilebrand{display:block;font-weight:900;letter-spacing:-.5px;font-size:20px;margin-bottom:22px}.mobilebrand span{color:var(--lime)}main{margin:0;padding:20px 15px calc(105px + env(safe-area-inset-bottom))}.top{align-items:flex-start;margin-bottom:18px}.top .actions{flex-direction:column}.top .actions button{padding:9px 10px;font-size:12px}.hero{padding:20px;min-height:190px}.hero h2{font-size:33px}.medalmark{font-size:56px}.hero p{font-size:13px}.panel{padding:17px}.kpis{gap:9px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.medalpic{height:145px;font-size:52px}.medalbody{padding:12px}.medalbody .row button{padding:7px;font-size:11px}.fields{grid-template-columns:1fr}.dialog{padding:17px}.badgegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.activity{grid-template-columns:38px minmax(0,1fr) auto}.sporticon{width:38px;height:38px}.activity .mini{font-size:11px}.toast{bottom:95px}.filters{flex-wrap:wrap}.filters select{max-width:none}.hero .row button{padding:9px;font-size:12px}}@media(prefers-reduced-motion:no-preference){.panel{animation:appear .24s ease-out}@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 
 .medal{padding:0}.medalpic img{object-fit:contain;padding:12px;filter:drop-shadow(0 6px 12px #0005)}.cutout-preview{position:relative;display:grid;place-items:center;min-height:180px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at center,#39492a,#151b15 70%)}.cutout-preview[hidden],[hidden]{display:none!important}.cutout-preview img{max-width:100%;max-height:300px;object-fit:contain;padding:10px;filter:drop-shadow(0 6px 12px #0005)}#medalCrop{padding:4px 0;accent-color:var(--lime)}#medalAIStatus{overflow-wrap:anywhere;line-height:1.55}.medalbody h3{overflow-wrap:anywhere}
+
+.share-studio{display:grid;gap:12px}.share-studio .field{margin-bottom:0}.share-studio .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.share-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.share-check input{width:20px;height:20px;accent-color:var(--lime)}.share-light input{padding:4px 0;accent-color:var(--lime)}.share-preview{display:grid;place-items:center;background:#111713;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}.share-preview canvas{display:block;width:auto;max-width:100%;height:auto;max-height:62dvh;border-radius:4px;box-shadow:0 10px 24px #0007}.share-buttons{justify-content:center}.share-buttons button{flex:1}
+@media(max-width:650px){.share-studio .fields select{font-size:14px;padding:10px 7px}.share-preview canvas{max-height:56dvh}.share-buttons button{font-size:13px;padding:10px}}
 </style></head>
 <body><aside><div class="brand">MEDAL<span>WALL</span><small>EVERY MEDAL TELLS A STORY</small></div><nav id="nav" class="nav"></nav><div class="asidefoot"><b id="athlete">Athlète</b><br>Palmarès privé · stockage local</div></aside><main><div class="mobilebrand">MEDAL<span>WALL</span></div><header class="top"><div><div class="eyebrow" id="overline">MON PALMARÈS</div><h1 id="pageTitle">Tableau de bord</h1><p class="muted sub" id="subtitle"></p></div><div class="actions"><button class="primary" onclick="editActivity()">＋ Activité</button><button onclick="editMedal()">＋ Médaille</button></div></header><div id="view"></div></main>
 <div class="modal" id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="header"><h2 id="modalTitle"></h2><button class="ghost" onclick="closeModal()" aria-label="Fermer">✕</button></div><div id="modalBody"></div></section></div><div id="toast" class="toast" role="status" hidden></div>
@@ -149,13 +152,138 @@ function editMedal(id){
  display()
 }
 
-function medalDetail(id){let m=state.medals.find(x=>x.id===id);if(!m)return;let a=state.activities.find(x=>x.id===m.activityId);modal(m.name,'<div class="medalpic">'+(safePhoto(m.photo)?'<img src="'+E(m.photo)+'" alt="Médaille">':'🏅')+'</div><p class="section"><span class="pill">'+E(m.sport)+'</span> '+dt(m.date)+' · '+E(m.place||'')+'</p><h2>'+E(m.result||'')+'</h2><p class="muted result">'+E(m.notes||'')+'</p>'+(a?'<div class="notice">Activité : '+E(a.name)+' · '+fmt(a.distance)+' km · '+secs(a.duration)+'</div>':'')+'<div class="row section"><button onclick="editMedal(\''+E(id)+'\')">Modifier</button><button class="primary" onclick="shareCard(\''+E(id)+'\')">Créer une carte PNG</button></div>')}
+function medalDetail(id){let m=state.medals.find(x=>x.id===id);if(!m)return;let a=state.activities.find(x=>x.id===m.activityId);modal(m.name,'<div class="medalpic">'+(safePhoto(m.photo)?'<img src="'+E(m.photo)+'" alt="Médaille">':'🏅')+'</div><p class="section"><span class="pill">'+E(m.sport)+'</span> '+dt(m.date)+' · '+E(m.place||'')+'</p><h2>'+E(m.result||'')+'</h2><p class="muted result">'+E(m.notes||'')+'</p>'+(a?'<div class="notice">Activité : '+E(a.name)+' · '+fmt(a.distance)+' km · '+secs(a.duration)+'</div>':'')+'<div class="row section"><button onclick="editMedal(\''+E(id)+'\')">Modifier</button><button class="primary" onclick="shareCard(\''+E(id)+'\')">Créer une carte de partage</button></div>')}
 function activityDetail(id){let a=state.activities.find(x=>x.id===id);if(!a)return;let pace=a.distance>0&&a.duration>0?secs(a.duration/a.distance).replace(/^0:/,'')+' /km':'—';modal(a.name,'<p class="muted">'+E(a.sport)+' · '+dt(a.date)+' · '+E(a.source)+'</p><div class="grid kpis" style="grid-template-columns:repeat(2,1fr)">'+panelKpi('Distance',a.distance==null?'—':fmt(a.distance)+' km','')+panelKpi('Durée',secs(a.duration),'')+panelKpi('Allure',pace,'')+panelKpi('Dénivelé',a.elevation==null?'—':fmt(a.elevation)+' m','')+'</div><p>FC moyenne : '+(a.hr==null?'—':fmt(a.hr,0)+' bpm')+' · Classement : '+E(a.rank||'—')+'</p><p class="muted result">'+E(a.notes||'')+'</p><div class="routebox">'+routeSvg(a.points)+'</div><div class="row section"><button onclick="editActivity(\''+E(id)+'\')">Modifier</button>'+(a.garminId?'<button id="gpsButton" onclick="garminTrace(\''+E(id)+'\')">Importer la trace Garmin</button>':'')+'</div>')}
 function editGoal(id){let old=state.goals.find(g=>g.id===id),g=old||{name:'',kind:'distance',from:today().slice(0,4)+'-01-01',until:today().slice(0,4)+'-12-31',sport:''}, kinds=[['distance','Distance (km)'],['duration','Temps (heures)'],['elevation','Dénivelé (m)'],['count','Activités'],['medals','Médailles']];form(old?'Modifier l’objectif':'Nouvel objectif',field('Nom','name',g.name,'text','required')+'<div class="field"><label for="f_kind">Type</label><select name="kind" id="f_kind">'+kinds.map(([k,l])=>'<option value="'+k+'" '+(g.kind===k?'selected':'')+'>'+l+'</option>')+'</select></div>'+field('Cible','target',g.target,'number','required min="0.01" step="any"')+'<div class="field"><label for="f_sport">Sport</label><select name="sport" id="f_sport"><option value="">Tous</option>'+options(sports,g.sport)+'</select></div>'+field('Début','from',g.from,'date','required')+field('Fin','until',g.until,'date','required'),old,'goals',v=>{if(v.from>v.until)throw Error('La fin doit être après le début');upsert('goals',{...v,id:old?.id||uid(),target:Number(v.target)})})}
 function editEvent(id){let old=state.events.find(e=>e.id===id),e=old||{name:'',date:today(),sport:'Course',place:''};form(old?'Modifier la compétition':'Nouvelle compétition',field('Nom','name',e.name,'text','required')+field('Date','date',e.date,'date','required')+selectField('Sport','sport',sports,e.sport)+field('Lieu','place',e.place)+area('Notes','notes',e.notes),old,'events',v=>upsert('events',{...v,id:old?.id||uid()}))}
 function editRecord(label){let old=state.records.find(r=>r.label===label);form('Record '+label,field('Nom de la course','name',old?.name||'Record manuel','text','required')+field('Date','date',old?.date||today(),'date','required')+field('Chrono (HH:MM:SS)','time',old?secs(old.duration):'','text','required pattern="[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]"'),old,'records',v=>{let t=v.time.split(':').map(Number),duration=t[0]*3600+t[1]*60+t[2];if(!duration)throw Error('Chrono invalide');upsert('records',{id:old?.id||uid(),label,name:v.name,date:v.date,duration})})}
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-async function shareCard(id){let m=state.medals.find(x=>x.id===id),c=document.createElement('canvas');c.width=1080;c.height=1350;let x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#243023');g.addColorStop(1,'#111411');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.fillStyle='#c0f547';x.font='bold 54px Arial';x.fillText('MEDAL WALL',65,100);if(safePhoto(m.photo)){let im=new Image();im.src=m.photo;await im.decode();let ratio=Math.min(950/im.width,740/im.height),w=im.width*ratio,h=im.height*ratio;x.drawImage(im,(1080-w)/2,150+(740-h)/2,w,h)}else{x.font='250px Arial';x.textAlign='center';x.fillText('🏅',540,630);x.textAlign='left'}x.fillStyle='#f5f7f3';x.font='bold 60px Arial';x.fillText(m.name.slice(0,70),65,1000,950);x.font='34px Arial';x.fillText(m.sport+' · '+dt(m.date),65,1060,950);x.fillStyle='#c0f547';x.font='bold 44px Arial';x.fillText(m.result||'FINISHER',65,1140,950);x.fillStyle='#a3ada5';x.font='25px Arial';x.fillText('EVERY MEDAL TELLS A STORY',65,1270);c.toBlob(b=>{if(b)download(b,'medal-wall-'+m.date+'.png')},'image/png')}
+const shareThemes={
+  noir:{name:'Noir sportif',bg:'#101411',top:'#222b20',accent:'#c0f547',text:'#f7f9f4',muted:'#b2bcb0',line:'#435039',glow:'rgba(177,237,67,.22)'},
+  blanc:{name:'Blanc minimal',bg:'#f2f3ef',top:'#ffffff',accent:'#547916',text:'#172019',muted:'#526056',line:'#cbd2c8',glow:'rgba(141,181,64,.18)'},
+  carbone:{name:'Carbone',bg:'#090d10',top:'#20282c',accent:'#c0f547',text:'#f2f6f7',muted:'#adb9be',line:'#38434a',glow:'rgba(141,201,125,.20)'},
+  dore:{name:'Doré prestige',bg:'#14100d',top:'#35291b',accent:'#e9bd73',text:'#fff6e8',muted:'#c7b9a2',line:'#56432c',glow:'rgba(233,189,115,.19)'}
+};
+const shareDimensions={post:[1080,1350],story:[1080,1920]};
+function shareStats(a){
+ if(!a)return [];
+ const items=[];
+ if(Number.isFinite(a.distance)&&a.distance>0)items.push(['DISTANCE',fmt(a.distance,2)+' km']);
+ if(Number.isFinite(a.duration)&&a.duration>0)items.push(['CHRONO',secs(a.duration)]);
+ if(Number.isFinite(a.elevation)&&a.elevation>=0)items.push(['DÉNIVELÉ','+'+fmt(a.elevation,0)+' m']);
+ if(a.distance>0&&a.duration>0){
+   if(['Course','Trail','Randonnée'].includes(a.sport)){let p=Math.round(a.duration/a.distance);items.push(['ALLURE',Math.floor(p/60)+"′"+String(p%60).padStart(2,'0')+"″/km"])}
+   else if(a.sport==='Vélo')items.push(['VITESSE',fmt(a.distance/a.duration*3600,1)+' km/h'])
+ }
+ return items.slice(0,4)
+}
+function shareResultDuplicate(result,a,stats){
+ if(!a||!Number.isFinite(a.duration)||!stats.some(s=>s[0]==='CHRONO'))return false;
+ let r=String(result).trim().toLowerCase(),m=r.match(/^(\d+)\s*h\s*(\d{1,2})(?:\s*(?:min|m))?$/)||r.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
+ if(!m||Number(m[2])>=60||(m[3]&&Number(m[3])>=60))return false;
+ let seconds=Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0);
+ return Math.abs(a.duration-seconds)<(m[3]?1:60)
+}
+function shareTextFit(ctx,value,maxWidth,maxSize,minSize=26,weight=700){
+ let size=maxSize;const v=String(value||'');for(;size>minSize;size-=2){ctx.font=weight+' '+size+'px Arial, sans-serif';if(ctx.measureText(v).width<=maxWidth)break}
+ ctx.font=weight+' '+Math.max(minSize,size)+'px Arial, sans-serif';return v
+}
+function shareWrap(ctx,value,maxWidth,maxLines=2){
+ const chars=String(value||'').trim().split(/\s+/),lines=[];let current='';
+ for(const word of chars){const candidate=current?current+' '+word:word;if(ctx.measureText(candidate).width<=maxWidth){current=candidate;continue}
+ if(current){lines.push(current);current='';if(lines.length>=maxLines)break}
+ if(ctx.measureText(word).width<=maxWidth)current=word;
+ else {let part='';for(const letter of Array.from(word)){if(ctx.measureText(part+letter).width>maxWidth&&part){lines.push(part);part='';if(lines.length>=maxLines)break}part+=letter}current=lines.length>=maxLines?'':part}
+ if(lines.length>=maxLines)break;
+ }
+ if(current&&lines.length<maxLines)lines.push(current);
+ const complete=lines.join(' ').replace(/\s+/g,' '),original=String(value||'').trim().replace(/\s+/g,' ');
+ if(complete!==original&&lines.length){let last=lines.at(-1);while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');lines[lines.length-1]=last+'…'}
+ return lines.length?lines:['Médaille']
+}
+function photoPixels(img){
+ if(!img)return null;
+ const c=document.createElement('canvas'),s=Math.min(1,1050/Math.max(img.width,img.height));
+ c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
+ const data=ctx.getImageData(0,0,c.width,c.height),bytes=data.data;
+ let sum=0,count=0;
+ for(let i=0;i<bytes.length;i+=16){if(bytes[i+3]<170)continue;sum+=.2126*bytes[i]+.7152*bytes[i+1]+.0722*bytes[i+2];count++}
+ const avg=count?sum/count:115,auto=Math.max(100,Math.min(160,Math.round((1+Math.max(0,125-avg)/165)*100/5)*5));
+ return {canvas:c,width:c.width,height:c.height,original:new Uint8ClampedArray(bytes),auto}
+}
+function brightenShare(photo,amount){
+ if(!photo)return null;let ctx=photo.canvas.getContext('2d'),data=ctx.createImageData(photo.width,photo.height),src=photo.original,dst=data.data;
+ const gamma=100/Math.max(70,Math.min(170,amount));
+ const lut=Uint8Array.from({length:256},(_,i)=>Math.round(255*Math.pow(i/255,gamma)));
+ for(let i=0;i<src.length;i+=4){dst[i]=lut[src[i]];dst[i+1]=lut[src[i+1]];dst[i+2]=lut[src[i+2]];dst[i+3]=src[i+3]}
+ ctx.putImageData(data,0,0);return photo.canvas
+}
+function shareFallbackMedal(ctx,cx,cy,accent){
+ ctx.save();ctx.translate(cx,cy);ctx.fillStyle=accent;ctx.globalAlpha=.78;ctx.beginPath();ctx.moveTo(-92,-230);ctx.lineTo(-26,-230);ctx.lineTo(22,-82);ctx.lineTo(-40,-63);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(92,-230);ctx.lineTo(26,-230);ctx.lineTo(-22,-82);ctx.lineTo(40,-63);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ ctx.beginPath();ctx.arc(0,12,120,0,2*Math.PI);ctx.fill();ctx.strokeStyle='#20251d';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,12,96,0,2*Math.PI);ctx.stroke();ctx.fillStyle='#20251d';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?24:56;let x=Math.cos(a)*r,y=12+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.restore()
+}
+function renderMedalShare(canvas,m,activity,opts,photo){
+ const [W,H]=shareDimensions[opts.format]||shareDimensions.post,t=shareThemes[opts.theme]||shareThemes.noir,stats=opts.stats?shareStats(activity):[];
+ canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d'),left=66,right=W-66,body=right-left,topPad=opts.format==='story'?100:0,bottom=H-(opts.format==='story'?140:0);
+ const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,t.top);bg.addColorStop(1,t.bg);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ if(opts.theme==='carbone'){
+   ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#8c9a9f';ctx.lineWidth=1;for(let i=-H;i<W;i+=32){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+H,H);ctx.stroke()}ctx.restore()
+ }
+ ctx.fillStyle=t.accent;ctx.fillRect(left,59+topPad,9,47);ctx.font='800 52px Arial, sans-serif';ctx.fillText('MEDAL',left+27,98+topPad);let brand=ctx.measureText('MEDAL').width;ctx.fillStyle=t.text;ctx.fillText('WALL',left+27+brand+7,98+topPad);
+ ctx.fillStyle=t.muted;ctx.font='600 25px Arial, sans-serif';ctx.textAlign='right';ctx.fillText(dt(m.date),right,94+topPad);ctx.textAlign='left';
+ ctx.strokeStyle=t.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,132+topPad);ctx.lineTo(right,132+topPad);ctx.stroke();
+ const detailStart=bottom-(stats.length?552:397),heroTop=160+topPad,heroBottom=detailStart-30,heroMid=(heroTop+heroBottom)/2;
+ if(opts.glow){const halo=ctx.createRadialGradient(W/2,heroMid,35,W/2,heroMid,Math.min(540,(heroBottom-heroTop)*.70));halo.addColorStop(0,t.glow);halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.fillRect(0,heroTop,W,heroBottom-heroTop)}
+ if(photo){const source=brightenShare(photo,opts.brightness),ratio=Math.min(850/source.width,(heroBottom-heroTop-18)/source.height),w=source.width*ratio,h=source.height*ratio;
+   ctx.save();if(opts.glow){ctx.shadowBlur=opts.theme==='blanc'?28:38;ctx.shadowColor=opts.theme==='blanc'?'rgba(26,41,20,.20)':'rgba(0,0,0,.50)';ctx.shadowOffsetY=18}
+   ctx.drawImage(source,(W-w)/2,heroMid-h/2,w,h);ctx.restore()
+ }else shareFallbackMedal(ctx,W/2,heroMid,t.accent);
+ ctx.fillStyle=t.accent;ctx.font='700 28px Arial, sans-serif';ctx.fillText(String(m.sport||'Sport').toUpperCase(),left,detailStart+19,body);
+ ctx.fillStyle=t.text;let titleSize=65,lines;for(;titleSize>=43;titleSize-=2){ctx.font='800 '+titleSize+'px Arial, sans-serif';lines=shareWrap(ctx,m.name,body,2);if(!lines.at(-1).endsWith('…')||titleSize===43)break}
+ const titleY=detailStart+95,lineStep=Math.round(titleSize*1.12);
+ lines.forEach((v,i)=>ctx.fillText(v,left,titleY+i*lineStep,body));
+ let y=titleY+(lines.length-1)*lineStep;
+ if(m.place){y+=48;ctx.fillStyle=t.muted;shareTextFit(ctx,m.place,body,30,22,400);ctx.fillText(m.place,left,y,body)}
+ if(m.result&&!shareResultDuplicate(m.result,activity,stats)){y+=61;ctx.fillStyle=t.accent;shareTextFit(ctx,m.result,body,48,28,800);ctx.fillText(m.result,left,y,body)}
+ if(stats.length){
+   // Anchor stats to bottom so even two-line names and result cannot collide.
+   const sy=bottom-191,cellW=body/stats.length;
+   ctx.strokeStyle=t.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,sy-27);ctx.lineTo(right,sy-27);ctx.stroke();
+   stats.forEach(([label,value],i)=>{let x=left+i*cellW;if(i){ctx.strokeStyle=t.line;ctx.beginPath();ctx.moveTo(x-14,sy-6);ctx.lineTo(x-14,sy+75);ctx.stroke()}ctx.fillStyle=t.muted;shareTextFit(ctx,label,cellW-24,24,17,700);ctx.fillText(label,x,sy+12,cellW-20);ctx.fillStyle=t.text;shareTextFit(ctx,value,cellW-24,42,23,800);ctx.fillText(value,x,sy+67,cellW-20)})
+ }
+ ctx.strokeStyle=t.line;ctx.beginPath();ctx.moveTo(left,bottom-82);ctx.lineTo(right,bottom-82);ctx.stroke();
+ ctx.fillStyle=t.muted;ctx.font='500 23px Arial, sans-serif';ctx.fillText('EVERY MEDAL TELLS A STORY',left,bottom-40);
+ return {width:W,height:H,stats}
+}
+async function shareCard(id){
+ const m=state.medals.find(x=>x.id===id);if(!m)return;
+ const activities=sorted(),activityOptions='<option value="">Aucune activité associée</option>'+activities.map(a=>'<option value="'+E(a.id)+'" '+(a.id===m.activityId?'selected':'')+'>'+E(a.name)+' — '+dt(a.date)+'</option>').join('');
+ modal('Créer une carte de partage','<div class="share-studio"><div class="fields"><div class="field"><label for="shareFormat">Format</label><select id="shareFormat"><option value="post">Publication · 4:5</option><option value="story">Story · 9:16</option></select></div><div class="field"><label for="shareTheme">Thème graphique</label><select id="shareTheme">'+Object.entries(shareThemes).map(([id,t])=>'<option value="'+id+'">'+E(t.name)+'</option>').join('')+'</select></div></div><div class="field"><label for="shareActivity">Activité associée à afficher</label><select id="shareActivity">'+activityOptions+'</select></div><div class="row"><label class="share-check"><input id="shareStats" type="checkbox" checked> Statistiques</label><label class="share-check"><input id="shareGlow" type="checkbox" checked> Éclairage</label></div><div class="field share-light"><div class="row spread"><label for="shareBrightness">Luminosité de la médaille</label><button class="ghost" type="button" id="shareAutoLight">Auto</button></div><input id="shareBrightness" type="range" min="70" max="170" value="100" step="5"><span class="mini muted" id="shareBrightnessLabel">100 %</span></div><div class="share-preview"><canvas id="shareCanvas" aria-label="Aperçu de la carte de performance"></canvas></div><div class="row spread"><span class="muted mini" id="shareSize">1080 × 1350 px</span><span id="shareStatus" role="status" class="mini muted">Préparation de l’aperçu…</span></div><div class="row share-buttons"><button id="shareExport" class="primary" disabled>Télécharger PNG</button><button id="shareNative" disabled>Partager ↗</button></div><p class="muted mini">Les réglages ne modifient pas la photo originale ni l’activité enregistrée.</p></div>');
+ const can=$('shareCanvas'),format=$('shareFormat'),theme=$('shareTheme'),act=$('shareActivity'),st=$('shareStats'),glow=$('shareGlow'),brightness=$('shareBrightness'),lightLabel=$('shareBrightnessLabel'),autoLight=$('shareAutoLight'),status=$('shareStatus'),size=$('shareSize'),exp=$('shareExport'),native=$('shareNative');
+ let photo=null,blob=null,file=null,renderToken=0,timer=0,raf=0,alive=()=>can.isConnected;
+ const note=t=>{if(alive())status.textContent=t};
+ function opts(){return {format:format.value,theme:theme.value,stats:st.checked,glow:glow.checked,brightness:Number(brightness.value)}}
+ function fileName(){return 'medal-wall-'+m.date+'-'+format.value+'.png'}
+ function makePreview(){
+   if(!alive())return;
+   const token=++renderToken;clearTimeout(timer);blob=file=null;exp.disabled=native.disabled=true;lightLabel.textContent=brightness.value+' %';
+   try{const a=state.activities.find(a=>a.id===act.value),result=renderMedalShare(can,m,a,opts(),photo);size.textContent=result.width+' × '+result.height+' px';
+     note(st.checked&&!result.stats.length?'Aucune statistique disponible pour cette activité.':'Préparation du PNG…');
+     timer=setTimeout(()=>{if(!alive()||token!==renderToken)return;can.toBlob(b=>{if(!alive()||token!==renderToken)return;if(!b){note('Export impossible. Réessaie.');return}blob=b;try{file=new File([b],fileName(),{type:'image/png'})}catch{}exp.disabled=false;let supported=false;try{supported=!!(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))}catch{}native.disabled=!supported;native.hidden=!supported;note(st.checked&&!result.stats.length?'Carte prête · aucune statistique associée.':'Carte prête.')},'image/png')},170)
+   }catch(err){note('Erreur de création : '+err.message)}
+ }
+ function schedule(){if(!alive())return;blob=file=null;exp.disabled=native.disabled=true;renderToken++;clearTimeout(timer);cancelAnimationFrame(raf);raf=requestAnimationFrame(makePreview)}
+ [format,theme,act,st,glow].forEach(el=>el.addEventListener('change',schedule));
+ brightness.addEventListener('input',schedule);
+ autoLight.onclick=()=>{brightness.value=photo?photo.auto:100;schedule()};
+ exp.onclick=()=>{if(blob)download(blob,fileName())};
+ native.onclick=()=>{if(!file)return;navigator.share({files:[file],title:m.name}).catch(err=>{if(err.name!=='AbortError')note('Partage indisponible : utilise Télécharger PNG.')})};
+ try{if(safePhoto(m.photo)){const img=await photoImage(m.photo);if(!alive())return;photo=photoPixels(img);brightness.value=photo.auto}else{brightness.disabled=autoLight.disabled=true}}catch{note('Photo indisponible ; carte sans image.');brightness.disabled=autoLight.disabled=true}
+ if(alive())makePreview()
+}
+
 function settingsView(){return '<div class="grid two"><section class="panel"><h2>Garmin Connect</h2><p class="muted mini">API personnelle officielle · usage individuel</p><div class="notice">'+(state.lastSync?'Dernier import Garmin : '+E(new Date(state.lastSync).toLocaleString('fr-FR')):'Aucune synchronisation effectuée')+'</div><form id="garminForm" onsubmit="setupGarmin(event)">'+field('URL HTTPS de ton Cloudflare Worker','worker',state.profile.worker,'url','placeholder="https://medal-wall.xxx.workers.dev" required')+field('Mot de passe privé MEDAL WALL (pas la clé Garmin)','password','','password','required autocomplete="off"')+'<div class="row"><button class="primary">Tester la connexion</button><button type="button" onclick="disconnectGarmin()">Déconnecter</button></div></form><p class="mini muted section">Le mot de passe n’est gardé qu’en mémoire jusqu’à fermeture/rechargement. La clé Garmin ne doit jamais être saisie ici.</p><div class="fields section">'+field('Activités depuis','syncFrom',today().slice(0,4)+'-01-01','date')+field('Jusqu’au','syncTo',today(),'date')+'</div><button id="syncButton" class="primary" onclick="syncGarmin()">↻ Synchroniser les activités</button><p class="mini muted section">Import des résumés ; pour récupérer une trace GPS, ouvre une activité Garmin puis « Importer la trace Garmin ».</p><p class="result" id="syncStatus" role="status"></p><a class="link mini" href="https://developer.garmin.com/gc-developer-program/personal/personal-api/" target="_blank" rel="noopener noreferrer">Documentation officielle Garmin ↗</a></section><div class="stack"><section class="panel"><h2>Profil</h2><form onsubmit="event.preventDefault();state.profile.name=this.elements.name.value.trim()||&quot;Athlète&quot;;save();render();toast(&quot;Profil enregistré&quot;)">'+field('Prénom / pseudo','name',state.profile.name,'text','maxlength="80" required')+'<button>Enregistrer</button></form></section><section class="panel"><h2>Données & fichiers</h2><p class="muted mini">Les photos et données sont stockées sur cet appareil (IndexedDB). Le changement d’appareil nécessite une sauvegarde.</p><div class="stack section"><button onclick="$(\'sportsFile\').click()">Importer GPX / TCX / FIT / ZIP</button><button onclick="exportBackup()">Exporter la sauvegarde JSON</button><button onclick="$(\'backupFile\').click()">Restaurer une sauvegarde JSON</button><button class="danger" onclick="resetData()">Tout effacer de cet appareil</button></div><p class="mini muted section">Les sauvegardes contiennent des données personnelles et des traces GPS. Garde-les privées.</p></section></div></div>'}
 function exportBackup(){download(new Blob([JSON.stringify(state)],{type:'application/json'}),'medal-wall-'+today()+'.json');toast('Sauvegarde préparée')}
 async function resetData(){if(confirm('Effacer toutes les données locales ? Exporte une sauvegarde avant de continuer.')){state=defaults();garminPassword='';await save();go('home');toast('Données effacées')}}
